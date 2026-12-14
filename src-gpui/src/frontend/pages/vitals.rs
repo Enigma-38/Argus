@@ -324,6 +324,19 @@ impl Face {
             )
             .child(self.name.clone());
         // A figure and its unit read left to right in any interface.
+        let leading = self.unit == "%" && argus_core::i18n::locale().percent_leading();
+        let figure_el = div()
+            .text_size(self.figure_size)
+            .font_weight(FontWeight(330.))
+            .line_height(relative(1.05))
+            .text_color(ink(p.ink))
+            .child(self.figure.clone());
+        let unit_el = div()
+            .when(leading, |d| d.mr(px(3.)))
+            .when(!leading, |d| d.ml(px(3.)))
+            .text_size(self.unit_size)
+            .text_color(ink(p.muted))
+            .child(self.unit.clone());
         let figure = div()
             .id(("vital-figure", self.index))
             .flex()
@@ -333,21 +346,11 @@ impl Face {
             .whitespace_nowrap()
             .font_family(self.display.clone())
             .font_features(tabular())
-            .child(
-                div()
-                    .text_size(self.figure_size)
-                    .font_weight(FontWeight(330.))
-                    .line_height(relative(1.05))
-                    .text_color(ink(p.ink))
-                    .child(self.figure.clone()),
-            )
-            .child(
-                div()
-                    .ml(px(3.))
-                    .text_size(self.unit_size)
-                    .text_color(ink(p.muted))
-                    .child(self.unit.clone()),
-            )
+            .children(if leading {
+                [unit_el, figure_el]
+            } else {
+                [figure_el, unit_el]
+            })
             .when_some(tip(&self.figure_tip), |d, tip| {
                 d.tooltip(move |window, cx| {
                     widgets::wrapping_tooltip(tip.clone().into(), px(TIP_WIDTH), window, cx)
@@ -544,7 +547,7 @@ impl Desktop {
                 key: "system.cpu",
                 color: p.cpu,
                 top: 100.,
-                scale: "100%".into(),
+                scale: argus_core::i18n::percent(100),
                 figure: format!("{}", f64::from(sys.cpu).round()),
                 unit: "%".into(),
                 readings: known(cpu_metrics.into()),
@@ -561,7 +564,7 @@ impl Desktop {
                 unit: format!("/ {} {gb_symbol}", gb(mem_total)),
                 // Whole-system usage, unlike the process rows' private working sets.
                 readings: Readings::Detail(
-                    format!("{mem_percent}%"),
+                    argus_core::i18n::percent(mem_percent),
                     Some(label("processes.memoryScope.vital")),
                 ),
                 figure_tip: Some(label("processes.memoryScope.vital")),
@@ -625,9 +628,15 @@ impl Desktop {
                 .board_power
                 .map(|v| format!("{} W", charts::watts(f64::from(v))))
                 .or_else(|| {
-                    gpu.power
-                        .filter(|v| *v > 0.)
-                        .map(|v| crate::regional::number!("{:.0}% TDP", f64::from(v)))
+                    gpu.power.filter(|v| *v > 0.).map(|v| {
+                        format!(
+                            "{} TDP",
+                            argus_core::i18n::percent(crate::regional::number!(
+                                "{:.0}",
+                                f64::from(v)
+                            ))
+                        )
+                    })
                 })
                 .map(|v| (v, label("performance.gpu.power")));
             // Where the GPU figure comes from: Windows engines, process engines or NVML.
@@ -638,7 +647,7 @@ impl Desktop {
                 key: "totals.gpu",
                 color: p.gpu,
                 top: 100.,
-                scale: "100%".into(),
+                scale: argus_core::i18n::percent(100),
                 figure: format!("{}", f64::from(gpu.util).round()),
                 unit: "%".into(),
                 readings: known(vec![

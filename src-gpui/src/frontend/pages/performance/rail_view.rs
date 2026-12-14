@@ -767,7 +767,7 @@ impl Desktop {
         let sys = &snapshot.system;
         match device.kind {
             "cpu" => {
-                let load = format!("{}%", f64::from(sys.cpu).round());
+                let load = argus_core::i18n::percent(f64::from(sys.cpu).round());
                 match hw.cpu_mhz.map(f64::from).filter(|v| *v > 0.) {
                     Some(mhz) => format!("{load}  {}", ghz(mhz)),
                     None => load,
@@ -786,7 +786,7 @@ impl Desktop {
                 };
                 let mut parts = vec![
                     disk.active
-                        .map(|v| format!("{}%", f64::from(v).round()))
+                        .map(|v| argus_core::i18n::percent(f64::from(v).round()))
                         .unwrap_or_else(missing),
                 ];
                 let kind = super::disk::disk_kind(&disk.info);
@@ -813,7 +813,7 @@ impl Desktop {
                 let Some(gpu) = hw.gpus.get(device.index) else {
                     return device.model.clone();
                 };
-                let mut parts = vec![format!("{}%", f64::from(gpu.util).round())];
+                let mut parts = vec![argus_core::i18n::percent(f64::from(gpu.util).round())];
                 if let Some(celsius) = gpu.temperature.map(f64::from) {
                     parts.push(format!("{} °C", celsius.round()));
                 }
@@ -826,13 +826,13 @@ impl Desktop {
                 .npus
                 .get(device.index)
                 .and_then(npu_percent)
-                .map(|v| format!("{v}%"))
+                .map(argus_core::i18n::percent)
                 .unwrap_or_else(missing),
             "battery" => {
                 let Some(battery) = hw.batteries.get(device.index) else {
                     return device.model.clone();
                 };
-                let percent = format!("{}%", f64::from(battery.percent).round());
+                let percent = argus_core::i18n::percent(f64::from(battery.percent).round());
                 let state = battery.state;
                 if state == "discharging" {
                     match battery.remaining.map(f64::from).filter(|v| *v > 0.) {

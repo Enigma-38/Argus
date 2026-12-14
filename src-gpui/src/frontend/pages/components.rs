@@ -1317,7 +1317,7 @@ impl Desktop {
             label("components.desktop.opacity.title"),
             MONITOR_OPACITIES
                 .iter()
-                .map(|value| format!("{value}%"))
+                .map(argus_core::i18n::percent)
                 .collect(),
             MONITOR_OPACITIES
                 .iter()
@@ -1722,7 +1722,7 @@ impl Desktop {
             label("components.taskbar.opacity.title"),
             MONITOR_OPACITIES
                 .iter()
-                .map(|value| format!("{value}%"))
+                .map(argus_core::i18n::percent)
                 .collect(),
             MONITOR_OPACITIES
                 .iter()

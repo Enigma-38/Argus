@@ -38,22 +38,20 @@ impl Desktop {
                     tr!("processes.totalHidden", total = total, count = hidden)
                 }
             }
-            "cpu" => format!("{}%", f64::from(sys.cpu).round()),
-            "mem" => format!(
-                "{}%",
-                (sys.mem_used as f64 / (sys.mem_total as f64).max(1.) * 100.).round()
+            "cpu" => argus_core::i18n::percent(f64::from(sys.cpu).round()),
+            "mem" => argus_core::i18n::percent(
+                (sys.mem_used as f64 / (sys.mem_total as f64).max(1.) * 100.).round(),
             ),
             "gpu" => {
                 let gpus = &snapshot.hardware.gpus;
                 if gpus.is_empty() {
                     String::new()
                 } else {
-                    format!(
-                        "{}%",
+                    argus_core::i18n::percent(
                         gpus.iter()
                             .map(|g| f64::from(g.util))
                             .fold(0., f64::max)
-                            .round()
+                            .round(),
                     )
                 }
             }

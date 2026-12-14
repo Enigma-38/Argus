@@ -959,7 +959,7 @@ impl Flyout {
                         .w(px(40.))
                         .text_right()
                         .font_weight(FontWeight::SEMIBOLD)
-                        .child(format!("{}%", value.round())),
+                        .child(argus_core::i18n::percent(value.round())),
                 )
         };
         let mut rows = vec![row(cpu, r.cpu, p.cpu), row(memory, r.memory, p.memory)];
@@ -1292,39 +1292,37 @@ impl Flyout {
                 p,
                 cx,
             ));
-        let rows = r
-            .busiest
-            .iter()
-            .enumerate()
-            .map(|(index, busy)| {
-                self.pressable(
-                    ("tray-process", index),
-                    busy.name.clone(),
-                    Ask::Reveal(busy.pid.clone(), busy.create_time.clone()),
-                    p.hover,
-                    cx,
-                )
-                .h(px(32.))
-                .mx(px(4.))
-                .px(px(10.))
-                .flex()
-                .items_center()
-                .gap(px(10.))
-                .child(match busy.image.clone() {
-                    Some(image) => img(image).size(px(16.)).flex_shrink_0().into_any_element(),
-                    None => icon("AppIcon", p.muted)
-                        .size(px(16.))
-                        .flex_shrink_0()
-                        .into_any_element(),
+        let rows =
+            r.busiest
+                .iter()
+                .enumerate()
+                .map(|(index, busy)| {
+                    self.pressable(
+                        ("tray-process", index),
+                        busy.name.clone(),
+                        Ask::Reveal(busy.pid.clone(), busy.create_time.clone()),
+                        p.hover,
+                        cx,
+                    )
+                    .h(px(32.))
+                    .mx(px(4.))
+                    .px(px(10.))
+                    .flex()
+                    .items_center()
+                    .gap(px(10.))
+                    .child(match busy.image.clone() {
+                        Some(image) => img(image).size(px(16.)).flex_shrink_0().into_any_element(),
+                        None => icon("AppIcon", p.muted)
+                            .size(px(16.))
+                            .flex_shrink_0()
+                            .into_any_element(),
+                    })
+                    .child(div().flex_1().min_w_0().truncate().child(busy.name.clone()))
+                    .child(div().font_weight(FontWeight::SEMIBOLD).child(
+                        argus_core::i18n::percent(crate::regional::number!("{:.1}", busy.cpu)),
+                    ))
                 })
-                .child(div().flex_1().min_w_0().truncate().child(busy.name.clone()))
-                .child(
-                    div()
-                        .font_weight(FontWeight::SEMIBOLD)
-                        .child(crate::regional::number!("{:.1}%", busy.cpu)),
-                )
-            })
-            .collect::<Vec<_>>();
+                .collect::<Vec<_>>();
         let open = self
             .pressable(
                 "tray-open",
@@ -1644,13 +1642,13 @@ impl Desktop {
         let gb = |bytes: f64| units.gigabytes(bytes);
         let tiles = [
             Tile {
-                figure: format!("{}%", f64::from(sys.cpu).round()),
+                figure: argus_core::i18n::percent(f64::from(sys.cpu).round()),
                 detail: String::new(),
                 curve: history(&model::SeriesKey::SystemCpu, 100.),
                 device: "cpu".into(),
             },
             Tile {
-                figure: format!("{}%", (mem_used / mem_total * 100.).round()),
+                figure: argus_core::i18n::percent((mem_used / mem_total * 100.).round()),
                 detail: format!(
                     "{} / {} {}",
                     gb(mem_used),
@@ -1662,7 +1660,7 @@ impl Desktop {
             },
             Tile {
                 figure: gpu
-                    .map(|g| format!("{}%", f64::from(g.util).round()))
+                    .map(|g| argus_core::i18n::percent(f64::from(g.util).round()))
                     .unwrap_or_else(|| label("format.missing")),
                 detail: String::new(),
                 curve: history(&model::SeriesKey::TotalsGpu, 100.),

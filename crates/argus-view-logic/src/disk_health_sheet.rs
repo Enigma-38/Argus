@@ -166,7 +166,7 @@ pub fn with_unit(value: String, unit: &str) -> String {
 }
 
 pub fn percent(value: u8) -> String {
-    format!("{value}%")
+    argus_core::i18n::percent(value)
 }
 
 pub fn sata_link(speed: Option<f32>) -> Option<String> {

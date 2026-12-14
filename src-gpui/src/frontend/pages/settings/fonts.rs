@@ -814,8 +814,8 @@ impl Desktop {
                     .text_size(theme::font(13.))
                     .text_color(p.muted)
                     .child(format!(
-                        "0123456789 · {}% · {}",
-                        theme::cpu(4.7),
+                        "0123456789 · {} · {}",
+                        argus_core::i18n::percent(theme::cpu(4.7)),
                         theme::memory(1_610_612_736.)
                     ))
                     .into_any_element(),

@@ -919,8 +919,18 @@ pub fn gauges(
                             .zip(power_limit)
                             .map(|(share, limit)| share / 100. * limit);
                         single(
-                            share.map(|share| crate::regional::number!("{share:.0}% TDP")),
-                            crate::regional::number!("{:.0}% TDP", 100.),
+                            share.map(|share| {
+                                format!(
+                                    "{} TDP",
+                                    argus_core::i18n::percent(crate::regional::number!(
+                                        "{share:.0}"
+                                    ))
+                                )
+                            }),
+                            format!(
+                                "{} TDP",
+                                argus_core::i18n::percent(crate::regional::number!("{:.0}", 100.))
+                            ),
                             None,
                             false,
                             watts,
@@ -1924,12 +1934,16 @@ mod tests {
             shown = gauges(Some(&sample), &readings, false);
             write_values(&mut shown, &steady, &mut recent, Some(seq));
         }
-        assert_eq!(texts(&shown[0]), ["60%"]);
+        assert_eq!(texts(&shown[0]), [argus_core::i18n::percent(60)]);
         assert!(high(&shown[0]));
         // What a choice of format is shown on.
         assert_eq!(
             format_sample(false).iter().map(texts).collect::<Vec<_>>(),
-            [vec!["74%"], vec!["73%"], vec!["1.3 MB/s", "86 KB/s"]]
+            [
+                vec![argus_core::i18n::percent(74)],
+                vec![argus_core::i18n::percent(73)],
+                vec!["1.3 MB/s".to_owned(), "86 KB/s".to_owned()],
+            ]
         );
     }
 
@@ -1981,12 +1995,15 @@ mod tests {
                 .find(|gauge| gauge.reading.metric == metric)
                 .unwrap()
         };
-        assert_eq!(texts(by(Metric::Cpu)), ["84%"]);
+        assert_eq!(texts(by(Metric::Cpu)), [argus_core::i18n::percent(84)]);
         assert!(high(by(Metric::Cpu)));
         assert_eq!(by(Metric::Memory).fraction, Some(0.25));
         assert!(!high(by(Metric::Memory)));
-        assert_eq!(texts(by(Metric::Gpu)), ["12%"]);
-        assert_eq!(texts(by(Metric::GpuMemory)), ["25%"]);
+        assert_eq!(texts(by(Metric::Gpu)), [argus_core::i18n::percent(12)]);
+        assert_eq!(
+            texts(by(Metric::GpuMemory)),
+            [argus_core::i18n::percent(25)]
+        );
         assert!(high(by(Metric::GpuTemperature)));
         assert!((by(Metric::CpuTemperature).fraction.unwrap() - 0.612).abs() < 1e-6);
         assert_eq!(texts(by(Metric::Disk))[1], "1 KB/s");
@@ -2020,9 +2037,12 @@ mod tests {
         );
         assert!(texts(by(Metric::MemoryUsed))[0].ends_with(" GB"));
         assert_eq!(by(Metric::MemoryUsed).fraction, Some(0.25));
-        assert_eq!(texts(by(Metric::DiskActive)), ["63%"]);
+        assert_eq!(
+            texts(by(Metric::DiskActive)),
+            [argus_core::i18n::percent(63)]
+        );
         assert!(high(by(Metric::DiskTemperature)));
-        assert_eq!(texts(by(Metric::Battery)), ["18%"]);
+        assert_eq!(texts(by(Metric::Battery)), [argus_core::i18n::percent(18)]);
         assert!(high(by(Metric::Battery)));
         let plugged = Snapshot {
             hardware: Hardware {
@@ -2049,10 +2069,8 @@ mod tests {
             },
             ..Default::default()
         };
-        assert!(
-            texts(&gauges(Some(&budget), &plain(&[Metric::GpuPower]), false)[0])[0]
-                .ends_with("% TDP")
-        );
+        let tdp = &texts(&gauges(Some(&budget), &plain(&[Metric::GpuPower]), false)[0])[0];
+        assert!(tdp.ends_with(" TDP") && tdp.contains('%'));
     }
 
     #[test]
@@ -2119,7 +2137,7 @@ mod tests {
             ..ValueFormat::default()
         };
         write_values(&mut shown, &tenth, &mut Recent::default(), Some(1));
-        assert_eq!(texts(&shown[0]), ["80.3%"]);
+        assert_eq!(texts(&shown[0]), [argus_core::i18n::percent("80.3")]);
         assert_eq!(shown[0].level, Level::High);
     }
 
@@ -2203,13 +2221,19 @@ mod tests {
         let measured = super::gauges(Some(&snap), &readings, false, &configured);
         assert_eq!(measured[0].value, Some(90.));
         assert_eq!(measured[0].level, Level::High);
-        assert_eq!(texts(&measured[0]), ["75% TDP"]);
+        assert_eq!(
+            texts(&measured[0]),
+            [format!("{} TDP", argus_core::i18n::percent(75))]
+        );
 
         snap.hardware.gpus[0].board_power_limit = None;
         let unknown = super::gauges(Some(&snap), &readings, false, &configured);
         assert_eq!(unknown[0].value, None);
         assert_eq!(unknown[0].level, Level::Normal);
-        assert_eq!(texts(&unknown[0]), ["75% TDP"]);
+        assert_eq!(
+            texts(&unknown[0]),
+            [format!("{} TDP", argus_core::i18n::percent(75))]
+        );
     }
 
     #[test]
@@ -2301,7 +2325,7 @@ mod tests {
         assert_eq!(groups.len(), 2);
         assert_eq!(groups[0].cells.len(), 1);
         assert_eq!(groups[0].cells[0].level, Level::High);
-        assert_eq!(groups[0].cells[0].widest, "100%");
+        assert_eq!(groups[0].cells[0].widest, argus_core::i18n::percent(100));
         assert_eq!(groups[0].tone, TaskbarTone::Cpu);
         assert_eq!(groups[1].tone, TaskbarTone::Network);
         assert!(groups[0].history.is_empty());
@@ -2592,11 +2616,11 @@ mod tests {
         );
         assert_eq!(
             (texts(&shown[2]), shown[2].short.as_str()),
-            (vec!["7%".to_owned()], "GPU2")
+            (vec![argus_core::i18n::percent(7)], "GPU2")
         );
         assert_eq!(texts(&shown[3]), ["2 KB/s", "0 KB/s"]);
-        assert_eq!(texts(&shown[4]), ["60%"]);
-        assert_eq!(texts(&shown[5]), ["40%"]);
+        assert_eq!(texts(&shown[4]), [argus_core::i18n::percent(60)]);
+        assert_eq!(texts(&shown[5]), [argus_core::i18n::percent(40)]);
         assert_eq!(texts(&shown[6]), [argus_core::i18n::text("format.missing")]);
         assert!(!shown[6].bar || shown[6].fraction.is_none());
     }

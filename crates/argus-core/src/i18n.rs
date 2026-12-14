@@ -212,6 +212,21 @@ impl Locale {
             map
         })
     }
+
+    /// Whether this locale places `%` before the number (`%80`).
+    pub fn percent_leading(self) -> bool {
+        matches!(self, Self::TrTr)
+    }
+
+    /// Formats a pre-formatted numeric value as a percentage for this locale.
+    /// Turkish places `%` before the number (`%80`); other locales append `%` (`80%`).
+    pub fn format_percent(self, number: impl Display) -> String {
+        if self.percent_leading() {
+            format!("%{number}")
+        } else {
+            format!("{number}%")
+        }
+    }
 }
 
 /// Nested objects become dotted keys: `{"tray": {"quit": "…"}}` is `tray.quit`.
@@ -324,6 +339,11 @@ pub fn text(key: &str) -> String {
 /// current one (a file several people may read).
 pub fn text_in(locale: Locale, key: &str) -> String {
     lookup(locale, key).to_string()
+}
+
+/// Formats a pre-formatted numeric value as a percentage in the active UI locale.
+pub fn percent(number: impl Display) -> String {
+    locale().format_percent(number)
 }
 
 /// The text for `key` with each `{name}` replaced; use [`tr!`](crate::tr).
@@ -684,5 +704,13 @@ mod tests {
             format_args(Locale::RuRu, "installer.moreProcesses", &args, Some("1021")),
             render(template, &args)
         );
+    }
+
+    #[test]
+    fn formats_percent_per_locale() {
+        assert_eq!(Locale::TrTr.format_percent("80"), "%80");
+        assert_eq!(Locale::TrTr.format_percent("12,5"), "%12,5");
+        assert_eq!(Locale::EnUs.format_percent("80"), "80%");
+        assert_eq!(Locale::ZhCn.format_percent("80"), "80%");
     }
 }

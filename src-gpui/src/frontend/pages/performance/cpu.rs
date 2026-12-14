@@ -1354,9 +1354,9 @@ impl CoreTip {
                 .map(f64::from)
         {
             tip.push_str(&format!(
-                "\n{}: {}%",
+                "\n{}: {}",
                 label("performance.cpu.kernelTime"),
-                share.round()
+                argus_core::i18n::percent(share.round())
             ));
         }
         // What the caption leaves out, the tooltip tells, below the
@@ -1368,9 +1368,9 @@ impl CoreTip {
                 .map(f64::from)
         {
             left_out.push_str(&format!(
-                "\n{}: {}%",
+                "\n{}: {}",
                 label("performance.cpu.utilization"),
-                load.round()
+                argus_core::i18n::percent(load.round())
             ));
         }
         let mhz = snapshot

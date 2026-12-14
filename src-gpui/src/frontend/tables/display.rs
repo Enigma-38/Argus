@@ -102,7 +102,7 @@ fn cell(row: &Row, field: &Field) -> String {
         }
         CellKind::Count | CellKind::EventRate => metric().map(theme::count).unwrap_or_else(missing),
         CellKind::Percent => metric()
-            .map(|value| format!("{}%", theme::cpu(value)))
+            .map(|value| argus_core::i18n::percent(theme::cpu(value)))
             .unwrap_or_else(missing),
         CellKind::Memory => metric()
             .map(|value| {

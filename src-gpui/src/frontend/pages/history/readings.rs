@@ -348,7 +348,7 @@ impl Reading {
             crate::regional::number!("{scaled:.1}")
         };
         match self.unit {
-            Unit::Percent => format!("{number}%"),
+            Unit::Percent => argus_core::i18n::percent(number),
             Unit::Rate | Unit::NetworkRate if bits && self.unit == Unit::NetworkRate => {
                 charts::bit_rate(value)
             }
@@ -423,7 +423,7 @@ fn larger(a: Option<f64>, b: Option<f64>) -> Option<f64> {
 
 pub(super) fn format_unit(unit: Unit, value: f64, bits: bool) -> String {
     match unit {
-        Unit::Percent => format!("{}%", theme::cpu(value)),
+        Unit::Percent => argus_core::i18n::percent(theme::cpu(value)),
         Unit::Bytes => theme::memory(value),
         Unit::Rate => charts::byte_rate(value),
         Unit::NetworkRate => charts::net_rate(value, bits),

@@ -286,8 +286,8 @@ pub enum MetricFormat {
 impl MetricFormat {
     pub(in crate::frontend) fn value(self, value: f64) -> String {
         match self {
-            Self::Percent => format!("{}%", theme::cpu(value)),
-            Self::RoundPercent => format!("{}%", value.round()),
+            Self::Percent => argus_core::i18n::percent(theme::cpu(value)),
+            Self::RoundPercent => argus_core::i18n::percent(value.round()),
             Self::Memory => theme::memory(value),
             Self::Gigabytes => {
                 let units = ByteUnit::current();

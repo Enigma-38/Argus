@@ -1205,7 +1205,7 @@ impl Desktop {
                     "history.picker.dayTip",
                     date = month_day(at),
                     count = hours,
-                    cpu = format!("{cpu:.0}%")
+                    cpu = argus_core::i18n::percent(format!("{cpu:.0}"))
                 );
                 cell = cell
                     .cursor_pointer()
@@ -1850,7 +1850,7 @@ fn heat_text(heat: &str, value: f64) -> String {
     match heat {
         "temp" => format!("{value:.0}°C"),
         "net" => theme::bytes(value, true),
-        _ => format!("{value:.0}%"),
+        _ => argus_core::i18n::percent(format!("{value:.0}")),
     }
 }
 

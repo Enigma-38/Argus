@@ -678,7 +678,7 @@ impl Desktop {
                 self.details_mini_chart(
                     "details-cpu",
                     label("common.resource.cpu"),
-                    cpu.map(|v| format!("{}%", theme::cpu(v)))
+                    cpu.map(|v| argus_core::i18n::percent(theme::cpu(v)))
                         .unwrap_or_else(|| label("format.missing")),
                     &format!("{prefix}.{key}.cpu"),
                     p.cpu,
@@ -1050,7 +1050,7 @@ impl Desktop {
                         .child(
                             columns::ProcessColumn::Cpu
                                 .process_metric(member)
-                                .map(|v| format!("{}%", theme::cpu(v)))
+                                .map(|v| argus_core::i18n::percent(theme::cpu(v)))
                                 .unwrap_or_else(|| label("format.missing")),
                         ),
                 )

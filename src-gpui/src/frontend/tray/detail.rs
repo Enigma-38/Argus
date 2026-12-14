@@ -231,7 +231,7 @@ impl Desktop {
             (None, None) => Vec::new(),
         };
         let write = |value: f64| match device {
-            Device::Cpu | Device::Gpu => format!("{}%", theme::cpu(value)),
+            Device::Cpu | Device::Gpu => argus_core::i18n::percent(theme::cpu(value)),
             Device::Memory => theme::memory(value),
             Device::Disk => theme::bytes(value, true),
             Device::Network => theme::network(value, bits),

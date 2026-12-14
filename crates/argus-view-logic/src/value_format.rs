@@ -62,6 +62,16 @@ pub fn tenths(value: f64) -> f64 {
 
 /// `figure` as `format` writes it; its average aside (`Recent`).
 pub fn write(figure: Figure, format: &ValueFormat, units: ByteUnit) -> String {
+    write_in(argus_core::i18n::locale(), figure, format, units)
+}
+
+/// `figure` as `format` writes it in `locale`.
+pub fn write_in(
+    locale: argus_core::i18n::Locale,
+    figure: Figure,
+    format: &ValueFormat,
+    units: ByteUnit,
+) -> String {
     let Figure { unit, value } = figure;
     match unit {
         Unit::Percent => {
@@ -73,7 +83,7 @@ pub fn write(figure: Figure, format: &ValueFormat, units: ByteUnit) -> String {
             if format.bare {
                 number
             } else {
-                format!("{number}%")
+                locale.format_percent(number)
             }
         }
         Unit::Celsius => match format.decimals {
@@ -88,8 +98,20 @@ pub fn write(figure: Figure, format: &ValueFormat, units: ByteUnit) -> String {
 /// what holds it keeps its width: a hundred percent or degrees, a rate just
 /// under a thousand megabytes (megabits) a second.
 pub fn widest(unit: Unit, format: &ValueFormat, units: ByteUnit) -> String {
+    widest_in(argus_core::i18n::locale(), unit, format, units)
+}
+
+/// The widest text a figure in `unit` takes as `format` writes it in `locale`.
+pub fn widest_in(
+    locale: argus_core::i18n::Locale,
+    unit: Unit,
+    format: &ValueFormat,
+    units: ByteUnit,
+) -> String {
     match unit {
-        Unit::Percent | Unit::Celsius => write(Figure { unit, value: 100. }, format, units),
+        Unit::Percent | Unit::Celsius => {
+            write_in(locale, Figure { unit, value: 100. }, format, units)
+        }
         Unit::Rate { bits } => {
             // Written briefly, a rate from ten on is a whole number.
             let whole = format.decimals == Decimals::None
@@ -269,14 +291,24 @@ impl Recent {
 
 #[cfg(test)]
 mod tests {
-    use super::{Figure, Recent, Unit, widest, write};
+    use super::{Figure, Recent, Unit, widest_in, write_in};
     use crate::units::ByteUnit;
+    use argus_core::i18n::Locale;
     use argus_core::monitors::{Decimals, ValueFormat};
 
     const MIB: f64 = 1_048_576.;
 
     fn written(unit: Unit, value: f64, format: &ValueFormat) -> String {
-        write(Figure { unit, value }, format, ByteUnit::Traditional)
+        write_in(
+            Locale::EnUs,
+            Figure { unit, value },
+            format,
+            ByteUnit::Traditional,
+        )
+    }
+
+    fn widest(unit: Unit, format: &ValueFormat, units: ByteUnit) -> String {
+        widest_in(Locale::EnUs, unit, format, units)
     }
 
     fn format(change: impl FnOnce(&mut ValueFormat)) -> ValueFormat {
@@ -306,12 +338,12 @@ mod tests {
         ] {
             assert_eq!(written(unit, value, &plain), text, "{unit:?} {value}");
         }
-        let widest = |unit| widest(unit, &plain, ByteUnit::Traditional);
-        assert_eq!(widest(Unit::Percent), "100%");
-        assert_eq!(widest(Unit::Celsius), "100 °C");
-        assert_eq!(widest(bytes), "999.9 MB/s");
-        assert_eq!(widest(bits), "999.9 Mbps");
-        assert_eq!(super::widest(bytes, &plain, ByteUnit::Iec), "999.9 MiB/s");
+        let widest_plain = |unit| widest(unit, &plain, ByteUnit::Traditional);
+        assert_eq!(widest_plain(Unit::Percent), "100%");
+        assert_eq!(widest_plain(Unit::Celsius), "100 °C");
+        assert_eq!(widest_plain(bytes), "999.9 MB/s");
+        assert_eq!(widest_plain(bits), "999.9 Mbps");
+        assert_eq!(widest(bytes, &plain, ByteUnit::Iec), "999.9 MiB/s");
     }
 
     #[test]
@@ -326,7 +358,8 @@ mod tests {
         assert_eq!(written(bits, 100., &brief), "0.8K");
         assert_eq!(written(bits, 1_321_000., &brief), "11M");
         assert_eq!(
-            write(
+            write_in(
+                Locale::EnUs,
                 Figure {
                     unit: bytes,
                     value: 1.26 * MIB
@@ -436,6 +469,27 @@ mod tests {
         assert_eq!(written(Unit::Percent, 74.4, &bare), "74");
         assert_eq!(widest(Unit::Percent, &bare, ByteUnit::Traditional), "100");
         assert_eq!(written(Unit::Celsius, 61.4, &bare), "61 °C");
+    }
+
+    #[test]
+    fn turkish_writes_percent_with_a_leading_sign() {
+        let plain = ValueFormat::default();
+        assert_eq!(
+            write_in(
+                Locale::TrTr,
+                Figure {
+                    unit: Unit::Percent,
+                    value: 74.5
+                },
+                &plain,
+                ByteUnit::Traditional
+            ),
+            "%75"
+        );
+        assert_eq!(
+            widest_in(Locale::TrTr, Unit::Percent, &plain, ByteUnit::Traditional),
+            "%100"
+        );
     }
 
     #[test]

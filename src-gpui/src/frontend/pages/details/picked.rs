@@ -99,7 +99,7 @@ impl Desktop {
             .child(stat(
                 label("common.resource.cpu"),
                 sum(columns::ProcessColumn::Cpu)
-                    .map(|v| format!("{}%", theme::cpu(v)))
+                    .map(|v| argus_core::i18n::percent(theme::cpu(v)))
                     .unwrap_or_else(|| label("format.missing")),
             ))
             .child(stat(
@@ -207,7 +207,7 @@ impl Desktop {
                             .text_color(p.muted)
                             .child(
                                 sum(row, columns::ProcessColumn::Cpu)
-                                    .map(|v| format!("{}%", theme::cpu(v)))
+                                    .map(|v| argus_core::i18n::percent(theme::cpu(v)))
                                     .unwrap_or_else(|| label("format.missing")),
                             ),
                     )

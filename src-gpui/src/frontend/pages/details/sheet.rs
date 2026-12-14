@@ -363,7 +363,7 @@ impl Desktop {
         let bytes = |value: f64| theme::bytes(value, false);
         let percent = |col: Col| {
             measured(col)
-                .map(|value| format!("{}%", theme::cpu(value)))
+                .map(|value| argus_core::i18n::percent(theme::cpu(value)))
                 .unwrap_or_else(missing)
         };
         // Peaks and address ranges are a single process's.
@@ -457,16 +457,13 @@ impl Desktop {
                 .filter(|b| !group || b.gpu > 0.)
                 .and_then(|b| b.gpu_engine.as_deref())
                 .filter(|engine| !engine.is_empty());
-            let usage = format!(
-                "{}%",
-                theme::cpu(
-                    members
-                        .iter()
-                        .map(|m| f64::from(m.gpu))
-                        .sum::<f64>()
-                        .min(100.)
-                )
-            );
+            let usage = argus_core::i18n::percent(theme::cpu(
+                members
+                    .iter()
+                    .map(|m| f64::from(m.gpu))
+                    .sum::<f64>()
+                    .min(100.),
+            ));
             facts.push(
                 Fact::plain(label("common.resource.gpu"), usage)
                     .quiet(engine.map(|engine| tr!("details.gpuEngine", engine = engine))),
@@ -786,7 +783,7 @@ impl Desktop {
                             format!("{} {}", label("processes.column.pid.label"), member.pid),
                             columns::ProcessColumn::Cpu
                                 .process_metric(member)
-                                .map(|v| format!("{}%", theme::cpu(v)))
+                                .map(|v| argus_core::i18n::percent(theme::cpu(v)))
                                 .unwrap_or_default(),
                             columns::ProcessColumn::Mem
                                 .process_metric(member)

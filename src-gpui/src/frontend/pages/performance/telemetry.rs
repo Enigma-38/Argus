@@ -1042,9 +1042,12 @@ impl Desktop {
                         .filter_map(|core| core_reading(core, column.field))
                         .collect::<Vec<_>>();
                     Some(format!(
-                        "{} {}%",
+                        "{} {}",
                         column.short,
-                        reading(Some(list.iter().sum::<f64>() / list.len().max(1) as f64), 1)
+                        argus_core::i18n::percent(reading(
+                            Some(list.iter().sum::<f64>() / list.len().max(1) as f64),
+                            1,
+                        ))
                     ))
                 })
                 .collect();
@@ -1057,8 +1060,13 @@ impl Desktop {
         let parts = OS_IDLE
             .iter()
             .map(|key| {
-                os_idle(idle, key)
-                    .map(|value| format!("{} {}%", key.to_uppercase(), reading(Some(value), 1)))
+                os_idle(idle, key).map(|value| {
+                    format!(
+                        "{} {}",
+                        key.to_uppercase(),
+                        argus_core::i18n::percent(reading(Some(value), 1))
+                    )
+                })
             })
             .collect::<Vec<_>>();
         parts.iter().any(Option::is_some).then(|| {

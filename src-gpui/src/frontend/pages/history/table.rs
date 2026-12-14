@@ -256,7 +256,7 @@ pub(super) fn format_process(key: &str, value: f64, bits: bool) -> String {
         "mem" => theme::memory(value),
         "disk" => charts::byte_rate(value),
         "net" => charts::net_rate(value, bits),
-        _ => format!("{}%", theme::cpu(value)),
+        _ => argus_core::i18n::percent(theme::cpu(value)),
     }
 }
 
